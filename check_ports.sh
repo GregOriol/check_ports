@@ -83,8 +83,8 @@ if [ "$host" = '' ] || [ "$ports" = '' ] || [ "$expected" = '' ]; then
 	exit ${STATE_UNKNOWN}
 fi
 
-# echo "command: sudo /usr/bin/nmap $scan_types $ipv -p $ports $host | grep -E '/(tcp|udp)'"
-results=`sudo /usr/bin/nmap $scan_types $ipv -p $ports $host | grep -E '/(tcp|udp)'`
+# echo "command: sudo /usr/bin/nmap $scan_types $ipv --reason -p $ports $host | grep -E '/(tcp|udp)'"
+results=`sudo /usr/bin/nmap $scan_types $ipv --reason -p $ports $host | grep -E '/(tcp|udp)'`
 # echo "$results"
 
 if [ -z "$results" ]; then
@@ -103,6 +103,7 @@ result_closed=`echo "$results" | grep -E ' closed ' | wc -l`
 if [ "$expected" = 'open' ]; then
 	if [ $result_open -ne $result_total ]; then
 		echo "CRITICAL: $result_open ports open / $result_total scanned ($ports)"
+		echo "$results" | grep -vE ' open '
 		exit ${STATE_CRITICAL}
 	else
 		echo "OK: $result_open ports open / $result_total scanned ($ports)"
@@ -111,6 +112,7 @@ if [ "$expected" = 'open' ]; then
 elif [ "$expected" = 'closed' ]; then
 	if [ $result_closed -ne $result_total ]; then
 		echo "CRITICAL: $result_closed ports closed / $result_total scanned ($ports)"
+		echo "$results" | grep -vE ' closed '
 		exit ${STATE_CRITICAL}
 	else
 		echo "OK: $result_closed ports closed / $result_total scanned ($ports)"
