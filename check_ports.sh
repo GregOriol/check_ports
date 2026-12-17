@@ -2,8 +2,8 @@
 #
 # check_ports - Checks if ports are open/closed using nmap
 #
-# NB: nagios user must have sudoers rights on the check_ports_nmap.sh wrapper (see its header)
-# nagios  ALL=NOPASSWD:/path/to/check_ports_nmap.sh
+# NB: nagios user must have sudoers rights on check_ports_wrapper.sh (see its header)
+# nagios  ALL=NOPASSWD:/path/to/check_ports_wrapper.sh
 #
 # Author: Greg Oriol (greg@gregoriol.net)
 #
@@ -13,7 +13,7 @@ STATE_WARNING=1
 STATE_CRITICAL=2
 STATE_UNKNOWN=3
 
-NMAP_WRAPPER="`dirname "$0"`/check_ports_nmap.sh"
+WRAPPER="`dirname "$0"`/check_ports_wrapper.sh"
 
 usage () {
 	echo "check_ports: Could not parse arguments"
@@ -90,7 +90,7 @@ if ! echo "$host" | grep -qE '^[A-Za-z0-9][A-Za-z0-9.:_-]*$'; then
 	exit ${STATE_UNKNOWN}
 fi
 
-results=`sudo "$NMAP_WRAPPER" $ipv "$ports" "$host" | grep -E '/(tcp|udp)'`
+results=`sudo "$WRAPPER" "$@" | grep -E '/(tcp|udp)'`
 
 if [ -z "$results" ]; then
 	echo "UNKNOWN: 0 ports scanned"
